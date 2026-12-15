@@ -590,6 +590,47 @@ footer{max-width:100%;overflow-wrap:break-word}
   .qty-variante{gap:5px}
   .qty-variante button{width:34px;height:34px}
 }
+
+/* ===== avaliação dos estabelecimentos ===== */
+.rating-card{
+  display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;
+  margin-top:3px;font-size:12.5px;line-height:1.35;color:var(--muted);font-weight:600;
+}
+.rating-card .stars-mini{color:#ffbe3d;font-size:14px;letter-spacing:1.5px;line-height:1}
+.rating-card.sem .stars-mini{color:#7fa8c9}
+.rating-card b{color:#ffbe3d;font-size:13.5px}
+.avaliacao{
+  margin:18px 0 4px;padding:18px;border-radius:18px;
+  background:linear-gradient(180deg,#0e3054,#0a2745);
+  border:1px solid var(--line);box-shadow:var(--shadow);
+}
+.avaliacao-topo{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.avaliacao h2{margin:0;font-size:21px;line-height:1.2}
+.avaliacao .resumo{
+  flex:none;background:rgba(255,190,61,.13);border:1px solid rgba(255,190,61,.45);
+  color:#ffd37a;font-weight:800;font-size:13px;border-radius:999px;padding:7px 12px;line-height:1.3;
+}
+.avaliacao .resumo.sem{background:rgba(124,199,247,.1);border-color:var(--line);color:var(--muted);font-weight:700}
+.avaliacao-estrelas{display:flex;gap:2px;margin:10px 0 2px;flex-wrap:wrap}
+.estrela-btn{
+  width:50px;height:50px;border:0;background:transparent;padding:0;
+  font-size:40px;line-height:1;color:#7fa8c9;
+  transition:transform .18s ease,color .18s ease;
+}
+.estrela-btn.preenchida{color:#ffbe3d;text-shadow:0 2px 12px rgba(255,190,61,.35)}
+.estrela-btn:hover{transform:scale(1.12)}
+.estrela-btn:active{transform:scale(.96)}
+.avaliacao-status{margin:6px 0 0;color:var(--ink);font-size:14.5px;line-height:1.5;font-weight:600}
+.avaliacao-nota-local{margin:3px 0 0;color:var(--muted);font-size:13px;line-height:1.45}
+.avaliacao-remover{
+  margin-top:10px;border:0;background:transparent;color:var(--brand);
+  font-weight:700;font-size:13.5px;padding:8px 2px;min-height:40px;text-decoration:underline;
+}
+.avaliacao-remover[hidden]{display:none}
+@media(max-width:480px){
+  .avaliacao{padding:16px 14px}
+  .estrela-btn{width:46px;height:48px;font-size:37px}
+}
 </style>
 </head>
 <body>
@@ -998,6 +1039,159 @@ function brl(v){ return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL
 function norm(s){ return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
 function esc(s){ return s.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
 
+/* ---------- avaliação dos estabelecimentos ----------
+   Página estática: a nota fica salva no aparelho da pessoa.
+   Sem nota salva, mostramos que ainda não há avaliações —
+   nenhuma nota é inventada. */
+var CHAVE_AVALIACOES = "vitrine-atalaia-avaliacoes-v1";
+var avaliacoes = carregarAvaliacoes();
+var avaliacaoRecemFeita = null;
+function carregarAvaliacoes(){
+  try{
+    var bruto = window.localStorage.getItem(CHAVE_AVALIACOES);
+    if(!bruto) return {};
+    var dados = JSON.parse(bruto);
+    var limpas = {};
+    if(dados && typeof dados === "object"){
+      Object.keys(dados).forEach(function(id){
+        var nota = dados[id];
+        if(typeof nota === "number" && nota >= 1 && nota <= 5 && Math.round(nota) === nota){
+          limpas[id] = nota;
+        }
+      });
+    }
+    return limpas;
+  }catch(e){ return {}; }
+}
+function salvarAvaliacoes(){
+  try{ window.localStorage.setItem(CHAVE_AVALIACOES, JSON.stringify(avaliacoes)); }catch(e){}
+}
+function minhaAvaliacao(id){ return avaliacoes[id] || null; }
+function resumoAvaliacao(id){
+  var nota = minhaAvaliacao(id);
+  if(!nota) return {media:null, total:0, minha:null};
+  return {media:nota, total:1, minha:nota};
+}
+function formatarMedia(v){ return v.toFixed(1).replace(".",","); }
+function estrelasTexto(nota){
+  return "★★★★★".slice(0,nota) + "☆☆☆☆☆".slice(0,5-nota);
+}
+function textoResumoAvaliacao(l){
+  var r = resumoAvaliacao(l.id);
+  if(!r.total) return "Sem avaliações ainda";
+  return "Avaliação neste aparelho: " + formatarMedia(r.media) + " de 5, " +
+    r.total + (r.total === 1 ? " avaliação" : " avaliações");
+}
+function htmlResumoCartao(l){
+  var r = resumoAvaliacao(l.id);
+  if(!r.total){
+    return '<span class="rating-card sem"><span class="stars-mini" aria-hidden="true">☆☆☆☆☆</span>' +
+      '<span>Sem avaliações ainda</span></span>';
+  }
+  return '<span class="rating-card"><span class="stars-mini" aria-hidden="true">' +
+    estrelasTexto(r.minha) + '</span><b>' + formatarMedia(r.media) + '</b>' +
+    '<span>(' + r.total + (r.total === 1 ? ' avaliação' : ' avaliações') + ' neste aparelho)</span></span>';
+}
+function htmlAvaliacaoLoja(l){
+  var r = resumoAvaliacao(l.id);
+  var botoes = [1,2,3,4,5].map(function(n){
+    var preenchida = r.minha && n <= r.minha;
+    return '<button type="button" class="estrela-btn' + (preenchida ? ' preenchida' : '') +
+      '" data-nota="' + n + '" role="radio" aria-checked="' + (r.minha === n ? 'true' : 'false') +
+      '" aria-label="Avaliar com ' + n + (n === 1 ? ' estrela' : ' estrelas') + '">' +
+      (preenchida ? '★' : '☆') + '</button>';
+  }).join("");
+  return '<section class="avaliacao" aria-labelledby="avaliacaoTitulo">' +
+    '<div class="avaliacao-topo"><h2 id="avaliacaoTitulo">Avalie este estabelecimento</h2>' +
+    '<span class="resumo' + (r.total ? '' : ' sem') + '" id="avaliacaoResumo">' +
+      (r.total
+        ? '★ ' + formatarMedia(r.media) + ' · ' + r.total + (r.total === 1 ? ' avaliação' : ' avaliações') + ' neste aparelho'
+        : 'Sem avaliações ainda') +
+    '</span></div>' +
+    '<div class="avaliacao-estrelas" id="avaliacaoEstrelas" role="radiogroup" ' +
+      'aria-label="Sua avaliação de ' + esc(l.nome) + ', de 1 a 5 estrelas">' + botoes + '</div>' +
+    '<p class="avaliacao-status" id="avaliacaoStatus" aria-live="polite"></p>' +
+    '<p class="avaliacao-nota-local">Sua avaliação fica salva neste aparelho.</p>' +
+    '<button type="button" class="avaliacao-remover" id="avaliacaoRemover"' +
+      (r.minha ? '' : ' hidden') + '>Remover minha avaliação</button>' +
+    '</section>';
+}
+function pintarEstrelas(nota){
+  Array.prototype.forEach.call(document.querySelectorAll(".estrela-btn"),function(b){
+    var n = +b.getAttribute("data-nota");
+    var preenchida = nota && n <= nota;
+    b.classList.toggle("preenchida", !!preenchida);
+    b.textContent = preenchida ? "★" : "☆";
+  });
+}
+function atualizarAvaliacaoUI(){
+  if(!lojaAberta) return;
+  var r = resumoAvaliacao(lojaAberta.id);
+  pintarEstrelas(r.minha || 0);
+  Array.prototype.forEach.call(document.querySelectorAll(".estrela-btn"),function(b){
+    b.setAttribute("aria-checked", r.minha === +b.getAttribute("data-nota") ? "true" : "false");
+  });
+  var resumo = document.getElementById("avaliacaoResumo");
+  if(resumo){
+    resumo.className = "resumo" + (r.total ? "" : " sem");
+    resumo.textContent = r.total
+      ? "★ " + formatarMedia(r.media) + " · " + r.total +
+        (r.total === 1 ? " avaliação" : " avaliações") + " neste aparelho"
+      : "Sem avaliações ainda";
+  }
+  var status = document.getElementById("avaliacaoStatus");
+  if(status){
+    status.textContent = !r.minha
+      ? "Ainda não há avaliações neste aparelho. Toque em uma estrela para dar sua nota."
+      : (avaliacaoRecemFeita === lojaAberta.id
+          ? "Obrigado pela avaliação! Sua nota é " + r.minha + " de 5. Toque em outra estrela para alterar."
+          : "Sua nota é " + r.minha + " de 5. Toque em outra estrela para alterar.");
+  }
+  var remover = document.getElementById("avaliacaoRemover");
+  if(remover) remover.hidden = !r.minha;
+}
+function definirAvaliacao(nota){
+  if(!lojaAberta) return;
+  if(nota) avaliacoes[lojaAberta.id] = nota;
+  else delete avaliacoes[lojaAberta.id];
+  avaliacaoRecemFeita = nota ? lojaAberta.id : null;
+  salvarAvaliacoes();
+  atualizarAvaliacaoUI();
+}
+function ligarAvaliacao(){
+  var grupo = document.getElementById("avaliacaoEstrelas");
+  if(!grupo) return;
+  var botoes = Array.prototype.slice.call(grupo.querySelectorAll(".estrela-btn"));
+  botoes.forEach(function(b,i){
+    b.onclick = function(){ definirAvaliacao(+b.getAttribute("data-nota")); };
+    b.addEventListener("mouseenter",function(){ pintarEstrelas(+b.getAttribute("data-nota")); });
+    b.addEventListener("focus",function(){ pintarEstrelas(+b.getAttribute("data-nota")); });
+    b.addEventListener("keydown",function(e){
+      var destino = null;
+      if(e.key === "ArrowRight" || e.key === "ArrowDown") destino = botoes[Math.min(i+1,4)];
+      else if(e.key === "ArrowLeft" || e.key === "ArrowUp") destino = botoes[Math.max(i-1,0)];
+      else if(e.key === "Home") destino = botoes[0];
+      else if(e.key === "End") destino = botoes[4];
+      if(destino){
+        e.preventDefault();
+        destino.focus();
+        definirAvaliacao(+destino.getAttribute("data-nota"));
+      }
+    });
+  });
+  grupo.addEventListener("mouseleave",function(){
+    pintarEstrelas(lojaAberta ? (minhaAvaliacao(lojaAberta.id) || 0) : 0);
+  });
+  grupo.addEventListener("focusout",function(e){
+    if(!grupo.contains(e.relatedTarget)){
+      pintarEstrelas(lojaAberta ? (minhaAvaliacao(lojaAberta.id) || 0) : 0);
+    }
+  });
+  var remover = document.getElementById("avaliacaoRemover");
+  if(remover) remover.onclick = function(){ definirAvaliacao(null); };
+  atualizarAvaliacaoUI();
+}
+
 /* ---------- animações de entrada ---------- */
 var prefereMenosMovimento = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var observadorRevelacao = null;
@@ -1101,13 +1295,24 @@ document.getElementById("searchForm").addEventListener("submit", function(e){
 
 /* ---------- grade de lojas ---------- */
 function lojasFiltradas(){
-  return LOJAS.filter(function(l){
+  var lista = LOJAS.map(function(l,i){ return {loja:l, ordem:i}; }).filter(function(item){
+    var l = item.loja;
     if(catAtual !== "Todas" && l.categoria !== catAtual) return false;
     if(!busca) return true;
     var texto = norm(l.nome + " " + l.categoria + " " + l.desc + " " +
       l.produtos.map(function(p){return p.nome + " " + (p.grupo || "");}).join(" "));
     return busca.split(/\s+/).every(function(t){ return texto.indexOf(t) !== -1; });
   });
+  /* dentro da categoria: mais avaliações primeiro; no empate, melhor média.
+     Sem avaliações, mantém a ordem original da vitrine. */
+  lista.sort(function(a,b){
+    var ra = resumoAvaliacao(a.loja.id), rb = resumoAvaliacao(b.loja.id);
+    if(rb.total !== ra.total) return rb.total - ra.total;
+    var mediaA = ra.media || 0, mediaB = rb.media || 0;
+    if(mediaB !== mediaA) return mediaB - mediaA;
+    return a.ordem - b.ordem;
+  });
+  return lista.map(function(item){ return item.loja; });
 }
 
 /* logo do estabelecimento: avatar real do Instagram; sem avatar, iniciais */
@@ -1168,13 +1373,14 @@ function renderGrid(animar){
     var badgeTxt = l.categoria === "Eletrônicos e assistência" ? "Eletrônicos" : l.categoria;
     return '<article class="card'+(animar ? ' reveal' : '')+'"'+
       (animar ? ' style="--delay:'+((i%4)*70)+'ms"' : '')+'>' +
-      '<button type="button" class="card-main" data-loja="'+l.id+'" aria-label="Ver catálogo de '+esc(l.nome)+'">' +
+      '<button type="button" class="card-main" data-loja="'+l.id+'" aria-label="Ver catálogo de '+esc(l.nome)+'. '+esc(textoResumoAvaliacao(l))+'">' +
       '<span class="cover"><img src="'+l.img+'" alt="'+esc(l.alt)+'" loading="lazy">'+logoLoja(l)+'</span>' +
       '<span class="body">' +
         '<h3>'+esc(l.nome)+'</h3>' +
         '<span class="badge-row"><span class="cat-badge '+badgeCls+'">'+esc(badgeTxt)+'</span>' +
         '<span class="handle">@'+esc(l.handle)+'</span></span>' +
         '<span class="entrega">📍 '+esc(l.entrega)+'</span>' +
+        htmlResumoCartao(l) +
         faixa +
         '<span class="cta"><span>Ver catálogo</span><span class="arrow" aria-hidden="true">→</span></span>' +
       '</span></button></article>';
@@ -1191,6 +1397,7 @@ function renderGrid(animar){
 function abrirLoja(id){
   lojaAberta = LOJAS.filter(function(l){return l.id===id;})[0];
   ultimaQtdAlterada = null;
+  avaliacaoRecemFeita = null;
   document.getElementById("homeView").classList.remove("home-enter");
   document.getElementById("lojaView").classList.add("store-enter");
   renderLoja();
@@ -1201,6 +1408,8 @@ function abrirLoja(id){
 function voltar(){
   lojaAberta = null;
   ultimaQtdAlterada = null;
+  avaliacaoRecemFeita = null;
+  renderGrid(false);
   document.getElementById("lojaView").classList.remove("store-enter");
   document.getElementById("lojaView").style.display = "none";
   var home = document.getElementById("homeView");
@@ -1292,6 +1501,7 @@ function renderLoja(manterScroll){
         (l.notaPrecos ? '<span>💲 '+esc(l.notaPrecos)+'</span>' : '') +
         '<a href="https://instagram.com/'+esc(l.handle)+'" target="_blank" rel="noopener">Ver no Instagram ↗</a>' +
       '</div>' +
+      htmlAvaliacaoLoja(l) +
       '<div class="section-head"><h2>Catálogo</h2><span>' +
         (l.produtos.some(function(p){return p.foto;}) ? 'fotos do Instagram da loja · ' : '') +
         'confirme o valor com a loja</span></div>' +
@@ -1355,6 +1565,7 @@ function renderLoja(manterScroll){
         '</div></div>');
 
   protegerLogos(document.getElementById("lojaView"));
+  ligarAvaliacao();
   document.getElementById("btnVoltar").onclick = voltar;
   Array.prototype.forEach.call(document.querySelectorAll(".qty button"),function(b){
     b.onclick = function(){ mudarQtd(+b.getAttribute("data-i"), +b.getAttribute("data-d"), +b.getAttribute("data-v")); };
