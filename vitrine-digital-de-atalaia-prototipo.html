@@ -416,8 +416,9 @@ footer .logo-foot:hover img{transform:translateY(-3px);box-shadow:var(--shadow)}
 .card .body{padding-bottom:13px}
 .card .cta{padding-top:12px;font-size:14.5px}
 .card .cta .arrow{width:34px;height:34px;font-size:16px}
-.sacola .inner.sacola-vazia{justify-content:center}
+.sacola .inner.sacola-vazia{justify-content:center;flex-direction:column;gap:2px}
 .sacola-hint{color:var(--muted);font-weight:700;font-size:14.5px;text-align:center;line-height:1.4;padding:6px 0}
+.sacola-aviso{color:var(--sky-light);font-weight:600;font-size:12.5px;text-align:center;line-height:1.35}
 @media(max-width:400px){.brand-name .b1{font-size:25px}.brand-name .b2{font-size:21px}.v-mark{width:50px;height:50px;font-size:32px}.loc{font-size:13.5px}.card h3{font-size:15px}}
 
 /* ===== corpo azul escuro (preto azulado) ===== */
@@ -1221,6 +1222,26 @@ function mudarQtd(i, delta, v){
   renderLoja(true);
 }
 
+/* tipo do estabelecimento citado na mensagem de pedido */
+function tipoEstabelecimento(l){
+  var tipos = {
+    "delicia-de-bolo":"sua lanchonete",
+    "ja-pastelaria":"sua lanchonete",
+    "elshaday":"sua lanchonete",
+    "conexao-lanches":"sua lanchonete",
+    "big-lanche":"sua lanchonete",
+    "dg-barbearia":"sua barbearia",
+    "bety-lima":"seu studio",
+    "lane-lash":"seu studio",
+    "samya-makeup":"seu salão",
+    "lyvia-beauty":"seu salão"
+  };
+  if(tipos[l.id]) return tipos[l.id];
+  if(l.categoria === "Comida") return "sua lanchonete";
+  if(l.categoria === "Beleza") return "seu salão";
+  return "sua loja";
+}
+
 function renderLoja(manterScroll){
   var l = lojaAberta;
   var y = window.scrollY;
@@ -1245,10 +1266,11 @@ function renderLoja(manterScroll){
       }
     });
   });
-  var msg = "Olá, " + l.nome + "! Vi sua loja na Vitrine Atalaia e quero fazer um pedido:\n\n" +
+  var msg = "Olá, " + l.nome + "! Vi " + tipoEstabelecimento(l) + " na Vitrine Atalaia e quero fazer um pedido:\n\n" +
     itens.join("\n") +
     (temComPreco ? "\n\nTotal dos itens com preço: " + brl(total) : "") +
-    (temSemPreco ? "\n\nPode me confirmar o valor" + (temComPreco ? " dos demais itens" : "") + " e a disponibilidade?" : "\n\nPode me confirmar a disponibilidade?");
+    (temSemPreco ? "\n\nPode me confirmar o valor" + (temComPreco ? " dos demais itens" : "") + " e a disponibilidade?" : "\n\nPode me confirmar a disponibilidade?") +
+    "\n\nAlguns estabelecimentos cobram taxa de entrega, a confirmar.";
   var pedidoLink = l.contatoTipo === "wa"
     ? l.contatoUrl + "?text=" + encodeURIComponent(msg)
     : l.contatoUrl;
@@ -1316,6 +1338,7 @@ function renderLoja(manterScroll){
     (qtdTotal === 0
       ? '<div class="sacola'+(manterScroll ? '' : ' sacola-enter')+'"><div class="inner sacola-vazia">' +
         '<span class="sacola-hint">Escolha um produto acima para montar seu pedido</span>' +
+        '<span class="sacola-aviso">Alguns estabelecimentos cobram taxa de entrega, a confirmar.</span>' +
         '</div></div>'
       : '<div class="sacola"><div class="inner">' +
         '<span class="total"><small>' + qtdTotal + (qtdTotal === 1 ? " item" : " itens") +
@@ -1324,6 +1347,7 @@ function renderLoja(manterScroll){
             ? '<b class="total-pop">'+brl(total)+'</b>'
             : '<b class="total-pop">Valor a confirmar</b>') +
           (temSemPreco ? '<small class="aviso">Confirme o valor com a loja ao pedir</small>' : '') +
+          '<small class="aviso">Alguns estabelecimentos cobram taxa de entrega, a confirmar.</small>' +
         '</span>' +
         '<a class="btn-wa" href="'+pedidoLink+'" target="_blank" rel="noopener">' +
         '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg>' +
