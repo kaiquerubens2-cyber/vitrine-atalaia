@@ -438,6 +438,86 @@ footer a{color:var(--sky-light)}
 @media(hover:hover) and (pointer:fine){
   .card:hover{box-shadow:0 20px 42px rgba(0,0,0,.55)}
 }
+
+/* ===== correção mobile: nada cortado nas laterais =====
+   Textos sem quebra (handle, entrega, botão do WhatsApp) forçavam a
+   grade para além da largura da tela; as colunas e os itens agora
+   podem encolher e o conteúdo quebra dentro do cartão. */
+html,body{max-width:100%;overflow-x:clip}
+body{width:100%}
+#homeView,#lojaView{max-width:100%;overflow-x:clip}
+.wrap{width:100%}
+img,svg{max-width:100%}
+
+/* página inicial */
+.topbar,.brand,.brand-name{min-width:0;max-width:100%}
+.loc{flex:none}
+.search{width:100%;max-width:100%}
+.cats{max-width:100%}
+.chip{max-width:100%;white-space:normal;text-align:center}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1024px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card,.card-main,.card .body{min-width:0;max-width:100%}
+.card .body>*{min-width:0;max-width:100%}
+.badge-row{flex-wrap:wrap;max-width:100%}
+.card .handle{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+.card .entrega{display:block;width:100%;min-width:0;white-space:normal;overflow-wrap:break-word;line-height:1.3}
+.card .preco-faixa{overflow-wrap:break-word}
+.wa-btn{white-space:normal;text-align:center;line-height:1.25;overflow-wrap:break-word}
+.steps{grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.step,.lojista,.empty{min-width:0;max-width:100%}
+.lojista .price b{overflow-wrap:anywhere}
+footer{max-width:100%;overflow-wrap:break-word}
+
+/* página da loja */
+.store-hero{width:100%;max-width:100%}
+.back{left:16px;max-width:calc(100% - 32px);white-space:normal;text-align:left;line-height:1.25}
+.store-title{max-width:100%}
+.store-title .inner{width:100%;min-width:0}
+.store-title .row{min-width:0;max-width:100%}
+.store-title .row>div{flex:1 1 auto;min-width:0}
+.store-title h2,.store-title p{overflow-wrap:break-word}
+.store-info{max-width:100%}
+.store-info span,.store-info a{
+  max-width:100%;white-space:normal;line-height:1.3;overflow-wrap:break-word;
+}
+.products{grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.products{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.product{min-width:0;max-width:100%}
+.product h3,.product p,.product .price{overflow-wrap:break-word}
+.sacola{max-width:100%}
+.sacola .inner{min-width:0;max-width:100%}
+.btn-wa{max-width:100%;white-space:normal;text-align:center;line-height:1.25}
+
+@media(max-width:480px){
+  .wrap{padding:0 14px}
+  .store-title{padding:0 14px 14px}
+  .back{left:14px;max-width:calc(100% - 28px)}
+  .store-title .avatar{width:54px;height:54px}
+  .store-title .row{gap:11px}
+  .store-title p{font-size:14.5px}
+  .product{padding:12px;gap:10px}
+  .product .thumb{width:64px;height:64px;border-radius:13px}
+  .qty{gap:5px}
+  .qty button{width:36px;height:36px}
+  .qty b{min-width:16px}
+  .sacola{padding-left:14px;padding-right:14px}
+  .sacola .inner{gap:10px}
+  .sacola .total b{font-size:19px}
+  .btn-wa{padding:13px 14px;font-size:15px}
+  .lojista{padding:22px 18px}
+}
+@media(max-width:360px){
+  .chip{padding:10px 12px;font-size:13.5px}
+  .card .body{padding:10px 10px 4px}
+  .wa-btn{margin:8px 10px 11px;font-size:12px;padding:10px 6px}
+  .product{padding:10px;gap:8px}
+  .product .thumb{width:56px;height:56px}
+  .qty button{width:34px;height:34px}
+  .store-title h2{font-size:24px}
+}
 </style>
 </head>
 <body>
