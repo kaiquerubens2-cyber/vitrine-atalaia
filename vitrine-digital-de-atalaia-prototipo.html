@@ -518,6 +518,26 @@ footer{max-width:100%;overflow-wrap:break-word}
   .qty button{width:34px;height:34px}
   .store-title h2{font-size:24px}
 }
+
+/* ===== logo/avatar do estabelecimento no cartão ===== */
+.card .cover{display:block}
+.card .avatar{
+  bottom:10px;left:10px;width:58px;height:58px;z-index:2;
+  border:3px solid #fff;border-radius:50%;
+  box-shadow:0 6px 18px rgba(0,0,0,.5),0 0 0 1px rgba(124,199,247,.55);
+}
+.avatar-iniciais{
+  display:grid;place-items:center;text-align:center;
+  background:linear-gradient(145deg,#1d6fd1,#0a3a6b);color:#fff;
+  font-family:"Bricolage Grotesque","Public Sans",sans-serif;
+  font-weight:800;font-size:20px;letter-spacing:.02em;line-height:1;
+}
+.card span.avatar-iniciais{position:absolute}
+.store-title span.avatar-iniciais{font-size:22px}
+@media(max-width:400px){
+  .card .avatar{width:50px;height:50px;bottom:8px;left:8px}
+  .card .avatar-iniciais{font-size:17px}
+}
 </style>
 </head>
 <body>
@@ -980,6 +1000,37 @@ function lojasFiltradas(){
   });
 }
 
+/* logo do estabelecimento: avatar real do Instagram; sem avatar, iniciais */
+function iniciaisLoja(nome){
+  var palavras = nome.replace(/\|.*$/,"").split(/\s+/).filter(function(p){
+    return /[A-Za-zÀ-ÿ]/.test(p);
+  });
+  var letras = palavras.slice(0,2).map(function(p){
+    return p.replace(/[^A-Za-zÀ-ÿ]/g,"").charAt(0).toUpperCase();
+  }).join("");
+  return letras || "V";
+}
+function logoLoja(l){
+  if(l.avatar){
+    return '<img class="avatar" src="'+l.avatar+'" alt="Logo de '+esc(l.nome)+
+      '" loading="lazy" data-iniciais="'+esc(iniciaisLoja(l.nome))+'">';
+  }
+  return '<span class="avatar avatar-iniciais" aria-hidden="true">'+esc(iniciaisLoja(l.nome))+'</span>';
+}
+function protegerLogos(raiz){
+  Array.prototype.forEach.call(raiz.querySelectorAll("img.avatar[data-iniciais]"),function(img){
+    function trocar(){
+      var span = document.createElement("span");
+      span.className = "avatar avatar-iniciais";
+      span.setAttribute("aria-hidden","true");
+      span.textContent = img.getAttribute("data-iniciais");
+      if(img.parentNode) img.parentNode.replaceChild(span,img);
+    }
+    img.addEventListener("error",trocar);
+    if(img.complete && img.naturalWidth === 0) trocar();
+  });
+}
+
 function renderGrid(animar){
   var lista = lojasFiltradas();
   var grid = document.getElementById("grid");
@@ -1001,7 +1052,7 @@ function renderGrid(animar){
     return '<article class="card'+(animar ? ' reveal' : '')+'"'+
       (animar ? ' style="--delay:'+((i%4)*70)+'ms"' : '')+'>' +
       '<button type="button" class="card-main" data-loja="'+l.id+'" aria-label="Ver catálogo de '+esc(l.nome)+'">' +
-      '<span class="cover"><img src="'+l.img+'" alt="'+esc(l.alt)+'" loading="lazy"></span>' +
+      '<span class="cover"><img src="'+l.img+'" alt="'+esc(l.alt)+'" loading="lazy">'+logoLoja(l)+'</span>' +
       '<span class="body">' +
         '<h3>'+esc(l.nome)+'</h3>' +
         '<span class="badge-row"><span class="cat-badge '+badgeCls+'">'+esc(badgeTxt)+'</span>' +
@@ -1013,6 +1064,7 @@ function renderGrid(animar){
       '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg>' +
       waLabel + '</a></article>';
   }).join("");
+  protegerLogos(grid);
   Array.prototype.forEach.call(grid.querySelectorAll("[data-loja]"),function(el){
     el.onclick = function(){ abrirLoja(el.getAttribute("data-loja")); };
     if(animar) observarRevelacao(el);
@@ -1074,7 +1126,7 @@ function renderLoja(manterScroll){
     '<div class="store-hero"><img src="'+l.img+'" alt="'+esc(l.alt)+'">' +
       '<button type="button" class="back" id="btnVoltar">← Todas as lojas</button>' +
       '<div class="store-title"><div class="inner"><div class="row">' +
-      '<img class="avatar" src="'+l.avatar+'" alt="">' +
+      logoLoja(l) +
       '<div><h2>'+esc(l.nome)+'</h2>' +
       '<p>@'+esc(l.handle)+' · '+esc(l.categoria)+'</p></div></div></div></div></div>' +
     '<main class="wrap">' +
@@ -1113,6 +1165,7 @@ function renderLoja(manterScroll){
         pedidoLabel + '</a>' +
     '</div></div>';
 
+  protegerLogos(document.getElementById("lojaView"));
   document.getElementById("btnVoltar").onclick = voltar;
   Array.prototype.forEach.call(document.querySelectorAll(".qty button"),function(b){
     b.onclick = function(){ mudarQtd(+b.getAttribute("data-i"), +b.getAttribute("data-d")); };
