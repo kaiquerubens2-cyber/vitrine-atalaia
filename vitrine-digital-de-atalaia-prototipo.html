@@ -230,6 +230,10 @@ footer a{color:var(--brand);font-weight:800;text-decoration:none}
   box-shadow:0 8px 20px rgba(31,170,85,.35);text-decoration:none;
 }
 .btn-wa[aria-disabled="true"]{opacity:.45;box-shadow:none;pointer-events:none}
+.btn-wa.btn-insta{
+  background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);
+  box-shadow:0 8px 20px rgba(220,39,67,.35);
+}
 /* ---------- layout animado ---------- */
 .hero{position:relative;overflow:hidden;isolation:isolate}
 .hero::before{
@@ -307,6 +311,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sky-light);outline-
   .product:hover{transform:translateY(-3px);border-color:var(--sky);box-shadow:var(--shadow)}
   .product:hover .thumb img{transform:scale(1.07)}
   .btn-wa:hover{transform:translateY(-2px);box-shadow:0 13px 28px rgba(31,170,85,.42)}
+  .btn-wa.btn-insta:hover{box-shadow:0 13px 28px rgba(220,39,67,.45)}
 }
 .step{transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease}
 .step .num{transition:transform .3s ease}
@@ -1475,15 +1480,22 @@ function renderLoja(manterScroll){
       }
     });
   });
+  /* taxa de entrega só faz sentido para comida (delivery);
+     assistência técnica/eletrônicos e beleza são atendimento presencial */
+  var temDelivery = l.categoria === "Comida";
+  var avisoEntrega = "Alguns estabelecimentos cobram taxa de entrega, a confirmar.";
   var msg = "Olá, " + l.nome + "! Vi " + tipoEstabelecimento(l) + " na Vitrine Atalaia e quero fazer um pedido:\n\n" +
     itens.join("\n") +
     (temComPreco ? "\n\nTotal dos itens com preço: " + brl(total) : "") +
     (temSemPreco ? "\n\nPode me confirmar o valor" + (temComPreco ? " dos demais itens" : "") + " e a disponibilidade?" : "\n\nPode me confirmar a disponibilidade?") +
-    "\n\nAlguns estabelecimentos cobram taxa de entrega, a confirmar.";
+    (temDelivery ? "\n\n" + avisoEntrega : "");
   var pedidoLink = l.contatoTipo === "wa"
     ? l.contatoUrl + "?text=" + encodeURIComponent(msg)
     : l.contatoUrl;
   var pedidoLabel = l.contatoTipo === "insta" ? "Pedir pelo Instagram" : "Pedir pelo WhatsApp";
+  var iconeWhatsApp = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg>';
+  var iconeInstagram = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg>';
+  var pedidoIcone = l.contatoTipo === "insta" ? iconeInstagram : iconeWhatsApp;
 
   document.getElementById("lojaView").innerHTML =
     '<div class="store-hero"><img src="'+l.img+'" alt="'+esc(l.alt)+'">' +
@@ -1548,7 +1560,7 @@ function renderLoja(manterScroll){
     (qtdTotal === 0
       ? '<div class="sacola'+(manterScroll ? '' : ' sacola-enter')+'"><div class="inner sacola-vazia">' +
         '<span class="sacola-hint">Escolha um produto acima para montar seu pedido</span>' +
-        '<span class="sacola-aviso">Alguns estabelecimentos cobram taxa de entrega, a confirmar.</span>' +
+        (temDelivery ? '<span class="sacola-aviso">' + avisoEntrega + '</span>' : '') +
         '</div></div>'
       : '<div class="sacola"><div class="inner">' +
         '<span class="total"><small>' + qtdTotal + (qtdTotal === 1 ? " item" : " itens") +
@@ -1557,11 +1569,10 @@ function renderLoja(manterScroll){
             ? '<b class="total-pop">'+brl(total)+'</b>'
             : '<b class="total-pop">Valor a confirmar</b>') +
           (temSemPreco ? '<small class="aviso">Confirme o valor com a loja ao pedir</small>' : '') +
-          '<small class="aviso">Alguns estabelecimentos cobram taxa de entrega, a confirmar.</small>' +
+          (temDelivery ? '<small class="aviso">' + avisoEntrega + '</small>' : '') +
         '</span>' +
-        '<a class="btn-wa" href="'+pedidoLink+'" target="_blank" rel="noopener">' +
-        '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg>' +
-          pedidoLabel + '</a>' +
+        '<a class="btn-wa'+(l.contatoTipo === "insta" ? ' btn-insta' : '')+'" href="'+pedidoLink+'" target="_blank" rel="noopener">' +
+          pedidoIcone + pedidoLabel + '</a>' +
         '</div></div>');
 
   protegerLogos(document.getElementById("lojaView"));
