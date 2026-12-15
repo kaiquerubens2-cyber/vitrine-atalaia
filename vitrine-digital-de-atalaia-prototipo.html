@@ -234,6 +234,7 @@ footer a{color:var(--brand);font-weight:800;text-decoration:none}
   background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);
   box-shadow:0 8px 20px rgba(220,39,67,.35);
 }
+.btn-wa svg{flex:none}
 /* ---------- layout animado ---------- */
 .hero{position:relative;overflow:hidden;isolation:isolate}
 .hero::before{
@@ -1480,9 +1481,10 @@ function renderLoja(manterScroll){
       }
     });
   });
-  /* taxa de entrega só faz sentido para comida (delivery);
-     assistência técnica/eletrônicos e beleza são atendimento presencial */
-  var temDelivery = l.categoria === "Comida";
+  /* taxa de entrega só aparece onde há delivery de verdade
+     (lanchonetes); assistência técnica, eletrônicos e beleza
+     são atendimento presencial e não fazem delivery */
+  var temDelivery = /^delivery/i.test(l.entrega || "");
   var avisoEntrega = "Alguns estabelecimentos cobram taxa de entrega, a confirmar.";
   var msg = "Olá, " + l.nome + "! Vi " + tipoEstabelecimento(l) + " na Vitrine Atalaia e quero fazer um pedido:\n\n" +
     itens.join("\n") +
