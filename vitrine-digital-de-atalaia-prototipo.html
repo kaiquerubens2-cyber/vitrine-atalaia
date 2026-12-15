@@ -412,10 +412,12 @@ footer .logo-foot:hover img{transform:translateY(-3px);box-shadow:var(--shadow)}
 .card .handle{font-size:12px;color:#7a8794;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .entrega{color:#6b7a89;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .preco-faixa{color:#07913f;font-weight:800;font-size:14.5px;margin-top:2px}
-.wa-btn{margin:9px 12px 13px;display:flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(120deg,#12a150,#07913f);color:#fff;font-weight:800;font-size:13.5px;text-decoration:none;border-radius:999px;padding:11px 8px;min-height:44px;box-shadow:0 7px 16px rgba(7,145,63,.3);transition:transform .2s ease,box-shadow .2s ease}
-.wa-btn:hover{transform:translateY(-2px)}
-.wa-btn:active{transform:scale(.97)}
-@media(max-width:400px){.brand-name .b1{font-size:25px}.brand-name .b2{font-size:21px}.v-mark{width:50px;height:50px;font-size:32px}.loc{font-size:13.5px}.card h3{font-size:15px}.wa-btn{font-size:12.5px}}
+.card .body{padding-bottom:13px}
+.card .cta{padding-top:12px;font-size:14.5px}
+.card .cta .arrow{width:34px;height:34px;font-size:16px}
+.sacola .inner.sacola-vazia{justify-content:center}
+.sacola-hint{color:var(--muted);font-weight:700;font-size:14.5px;text-align:center;line-height:1.4;padding:6px 0}
+@media(max-width:400px){.brand-name .b1{font-size:25px}.brand-name .b2{font-size:21px}.v-mark{width:50px;height:50px;font-size:32px}.loc{font-size:13.5px}.card h3{font-size:15px}}
 
 /* ===== corpo azul escuro (preto azulado) ===== */
 body{
@@ -464,7 +466,6 @@ img,svg{max-width:100%}
 .card .handle{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
 .card .entrega{display:block;width:100%;min-width:0;white-space:normal;overflow-wrap:break-word;line-height:1.3}
 .card .preco-faixa{overflow-wrap:break-word}
-.wa-btn{white-space:normal;text-align:center;line-height:1.25;overflow-wrap:break-word}
 .steps{grid-template-columns:minmax(0,1fr)}
 @media(min-width:760px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .step,.lojista,.empty{min-width:0;max-width:100%}
@@ -511,8 +512,7 @@ footer{max-width:100%;overflow-wrap:break-word}
 }
 @media(max-width:360px){
   .chip{padding:10px 12px;font-size:13.5px}
-  .card .body{padding:10px 10px 4px}
-  .wa-btn{margin:8px 10px 11px;font-size:12px;padding:10px 6px}
+  .card .body{padding:10px 10px 12px}
   .product{padding:10px;gap:8px}
   .product .thumb{width:56px;height:56px}
   .qty button{width:34px;height:34px}
@@ -1076,7 +1076,6 @@ function renderGrid(animar){
     var menor = Math.min.apply(null, precos), maior = Math.max.apply(null, precos);
     var badgeCls = l.categoria === "Comida" ? "comida" : (l.categoria === "Beleza" ? "beleza" : "eletro");
     var badgeTxt = l.categoria === "Eletrônicos e assistência" ? "Eletrônicos" : l.categoria;
-    var waLabel = l.contatoTipo === "insta" ? "Pedir pelo Instagram" : "Pedir pelo WhatsApp";
     return '<article class="card'+(animar ? ' reveal' : '')+'"'+
       (animar ? ' style="--delay:'+((i%4)*70)+'ms"' : '')+'>' +
       '<button type="button" class="card-main" data-loja="'+l.id+'" aria-label="Ver catálogo de '+esc(l.nome)+'">' +
@@ -1087,10 +1086,8 @@ function renderGrid(animar){
         '<span class="handle">@'+esc(l.handle)+'</span></span>' +
         '<span class="entrega">📍 '+esc(l.entrega)+'</span>' +
         '<span class="preco-faixa">'+brl(menor)+' – '+brl(maior)+'</span>' +
-      '</span></button>' +
-      '<a class="wa-btn" href="'+l.contatoUrl+'" target="_blank" rel="noopener" aria-label="'+waLabel+': '+esc(l.nome)+'">' +
-      '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg>' +
-      waLabel + '</a></article>';
+        '<span class="cta"><span>Ver catálogo</span><span class="arrow" aria-hidden="true">→</span></span>' +
+      '</span></button></article>';
   }).join("");
   protegerLogos(grid);
   Array.prototype.forEach.call(grid.querySelectorAll("[data-loja]"),function(el){
@@ -1184,14 +1181,17 @@ function renderLoja(manterScroll){
           '</span></div>';
       }).join("") + '</div>' +
     '</main>' +
-    '<div class="sacola'+(manterScroll ? '' : ' sacola-enter')+'"><div class="inner">' +
-      '<span class="total"><small>' + (qtdTotal === 0 ? "Sacola vazia — adicione itens acima" :
-        qtdTotal + (qtdTotal === 1 ? " item" : " itens") + " · total de exemplo") + '</small>' +
-        '<b'+(manterScroll ? ' class="total-pop"' : '')+'>'+brl(total)+'</b></span>' +
-      '<a class="btn-wa" href="'+pedidoLink+'" target="_blank" rel="noopener" aria-disabled="'+(qtdTotal===0)+'">' +
+    (qtdTotal === 0
+      ? '<div class="sacola'+(manterScroll ? '' : ' sacola-enter')+'"><div class="inner sacola-vazia">' +
+        '<span class="sacola-hint">Escolha um produto acima para montar seu pedido</span>' +
+        '</div></div>'
+      : '<div class="sacola"><div class="inner">' +
+        '<span class="total"><small>' + qtdTotal + (qtdTotal === 1 ? " item" : " itens") + " · total de exemplo</small>" +
+          '<b class="total-pop">'+brl(total)+'</b></span>' +
+        '<a class="btn-wa" href="'+pedidoLink+'" target="_blank" rel="noopener">' +
         '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg>' +
-        pedidoLabel + '</a>' +
-    '</div></div>';
+          pedidoLabel + '</a>' +
+        '</div></div>');
 
   protegerLogos(document.getElementById("lojaView"));
   document.getElementById("btnVoltar").onclick = voltar;
